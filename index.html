@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Sela — магазин одежды</title>
+<meta name="description"
+      content="Филиал магазина одежды Sela, г. Кемерово, ТРЦ Лапландия:
+      адрес, режим работы, акции, подарочные сертификаты.">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* ===== 1. Переменные: цвета светлой и тёмной темы ===== */
+:root {
+  --bg: #fff;            /* фон страницы */
+  --surface: #f6f3f1;    /* фон карточек и чередующихся секций */
+  --text: #1d1b1a;       /* основной текст */
+  --muted: #6b6560;      /* второстепенный текст */
+  --accent: #c2185b;     /* розовый акцент: кнопки, заголовки */
+  --accent-t: #fff;      /* цвет текста на акценте */
+  --line: #e6e0dc;       /* линии и рамки */
+  --error: #b3261e;      /* цвет сообщений об ошибке */
+  --hero-text: #1d1b1a;  /* текст на главном экране (фон всегда светлый) */
+  --hero-muted: #3b3532; /* второстепенный текст главного экрана */
+  --hero-label: #8a1040; /* подписи быстрых сведений */
+}
+/* Тёмная тема включается автоматически по настройке устройства */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161414; --surface: #211e1d; --text: #f3eeeb;
+    --muted: #a79f9a; --accent: #f06292; --accent-t: #1a1012;
+    --line: #342f2d; --error: #ff8a80;
+  }
+}
+
+/* ===== 2. Базовые стили ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+[hidden] { display: none !important; }  /* атрибут hidden */
+section { padding: 56px 0; }
+h2 { font-size: 28px; margin: 0 0 24px; letter-spacing: -.01em; }
+.alt { background: var(--surface); }  /* чередующийся фон секций */
+.btn {                                /* общая кнопка сайта */
+  display: inline-block; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--accent-t);
+  padding: 14px 26px; border-radius: 999px;
+  font: 600 16px system-ui; text-decoration: none;
+}
+.notice {                             /* сообщение об ошибке для посетителя */
+  position: fixed; left: 50%; bottom: 20px; z-index: 30;
+  transform: translateX(-50%); max-width: min(480px, 92vw);
+  padding: 12px 18px; border-radius: 12px;
+  background: var(--error); color: #fff; font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+.ph {                                 /* заглушка вместо фотографии */
+  background: var(--surface); border: 1px dashed var(--line);
+  color: var(--muted); display: flex; align-items: center;
+  justify-content: center; text-align: center;
+  font-size: 14px; padding: 8px;
+}
+
+/* ===== 3. Шапка и главное меню ===== */
+header {
+  position: sticky; top: 0; z-index: 5;      /* липкая шапка */
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+header .wrap {
+  display: flex; align-items: center; gap: 16px; height: 60px;
+}
+.logo {
+  font-weight: 800; font-size: 22px; letter-spacing: .12em;
+  color: var(--accent); text-decoration: none; margin-right: auto;
+}
+.logo small {
+  display: block; font-size: 10px; letter-spacing: .08em;
+  color: var(--muted); font-weight: 500; margin-top: -4px;
+}
+nav a {
+  color: var(--text); text-decoration: none;
+  margin-left: 16px; font-size: 15px; padding: 4px 0;
+  white-space: nowrap;                /* пункт не переносится на 2 строки */
+  border-bottom: 2px solid transparent;
+}
+nav a:hover { color: var(--accent); }
+nav a.active {                       /* раздел, который сейчас на экране */
+  color: var(--accent); border-bottom-color: var(--accent);
+}
+.cart-btn, .burger {                 /* кнопки «Корзина» и «Меню» */
+  position: relative; display: inline-flex; align-items: center;
+  justify-content: center; width: 42px; height: 42px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: var(--bg); color: var(--text);
+}
+.cart-btn svg { width: 22px; height: 22px; }
+.cart-btn b {                        /* счётчик товаров в корзине */
+  position: absolute; top: -4px; right: -4px; min-width: 20px;
+  height: 20px; padding: 0 5px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-t);
+  font-size: 12px; line-height: 20px; text-align: center;
+}
+.burger { display: none; flex-direction: column; gap: 4px; }
+.burger i {
+  display: block; width: 18px; height: 2px; background: currentColor;
+}
+
+/* ===== 4. Главный экран ===== */
+.hero { padding: 0; }
+.hero .img {
+  min-height: 440px; display: flex; align-items: center;
+  background: linear-gradient(135deg, #f8bbd0, #d1c4e9 60%, #b3e5fc);
+}
+.status {                            /* плашка «Открыто / Закрыто» */
+  display: inline-block; margin: 0 0 14px; padding: 4px 14px;
+  border-radius: 999px; background: rgba(255, 255, 255, .75);
+  color: var(--hero-text); font-size: 14px; font-weight: 600;
+}
+.status::before {                    /* цветная точка */
+  content: ""; display: inline-block; width: 9px; height: 9px;
+  margin-right: 8px; border-radius: 50%; background: #1b8f3a;
+}
+.status.closed::before { background: #c62828; }
+.hero h1 {
+  font-size: clamp(30px, 6vw, 52px);   /* размер зависит от экрана */
+  line-height: 1.1; margin: 0 0 16px; color: var(--hero-text);
+}
+.hero p { color: var(--hero-muted); margin: 0 0 24px; max-width: 460px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn.ghost {                         /* вторая, «тихая» кнопка */
+  background: rgba(255, 255, 255, .7); color: var(--hero-text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.quick {                             /* быстрые сведения под кнопками */
+  display: flex; flex-wrap: wrap; gap: 8px 28px;
+  list-style: none; padding: 0; margin: 28px 0 0; color: var(--hero-muted);
+}
+.quick b { display: block; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--hero-label); }
+
+/* ===== 5. О магазине ===== */
+.facts {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.fact { background: var(--surface); border-radius: 16px; padding: 20px; }
+.fact b {
+  display: block; color: var(--accent); font-size: 13px;
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;
+}
+
+/* ===== 6. Акции ===== */
+.cards {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.card {
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px; background: var(--bg);
+}
+.card .big {
+  font-size: 36px; font-weight: 800;
+  color: var(--accent); line-height: 1;
+}
+.card h3 { margin: 10px 0 6px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ===== 7. Подарочный сертификат ===== */
+.gift {
+  display: grid; gap: 28px; align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.gift ul { padding-left: 20px; margin: 0 0 20px; color: var(--muted); }
+.gift p { margin: 0 0 12px; }
+.gift img, .gift .ph {
+  width: 300px; max-width: 100%; height: auto;
+  border-radius: 18px; display: block;
+}
+.gift .ph { min-height: 260px; }
+
+/* ===== 8. Фотогалерея ===== */
+.gal {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(3, 1fr);   /* три фото в ряд */
+}
+.tile { margin: 0; cursor: zoom-in; }      /* плитка: фото и подпись */
+.tile img {
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 14px; display: block; background: var(--surface);
+}
+.tile figcaption {
+  margin-top: 6px; font-size: 14px; color: var(--muted); text-align: center;
+}
+#lightbox {                                /* просмотр фото на весь экран */
+  display: none; position: fixed; inset: 0; z-index: 20;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0, 0, 0, .88); cursor: zoom-out;
+}
+#lightbox.on { display: flex; }
+#lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+
+/* ===== 9. Контакты ===== */
+.contacts {
+  display: grid; gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.contacts p { margin: 0 0 10px; }
+.contacts a { color: var(--accent); }
+
+/* ===== 10. Форма заявки ===== */
+form { display: grid; gap: 12px; max-width: 480px; }
+input, textarea {
+  width: 100%; padding: 13px 14px; font: 16px system-ui;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--text);
+}
+input[aria-invalid="true"] { border-color: var(--error); }
+.err { color: var(--error); font-size: 14px; min-height: 0; margin-top: 4px; }
+#ok { display: none; color: var(--accent); font-weight: 600; }
+
+/* ===== 11. Подвал и адаптивность ===== */
+footer {
+  padding: 28px 0; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 14px; text-align: center;
+}
+@media (max-width: 900px) {          /* планшеты и телефоны */
+  .burger { display: inline-flex; }
+  nav {                              /* меню раскрывается под шапкой */
+    display: none; position: absolute; top: 60px; left: 0; right: 0;
+    flex-direction: column; padding: 8px 20px 16px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  nav.open { display: flex; }
+  nav a { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 560px) {          /* телефоны */
+  section { padding: 40px 0; }
+  .gal { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
+@media (max-width: 420px) {          /* узкие телефоны */
+  .logo small { display: none; }
+}
+</style>
+<!-- подключение стилей модуля корзины -->
+<style>
+/* ===================================================================
+   Стили модуля «Корзина сертификатов» (cart.css)
+   Используют цвета сайта (--accent, --bg ...), а если их нет – свои.
+   =================================================================== */
+/* скрытые элементы модуля (display у них задан в стилях ниже) */
+.cart-wrap [hidden] { display: none !important; }
+
+/* кнопки выбора номинала в разделе «Подарочный сертификат» */
+.cart-title { margin: 0 0 8px; font-weight: 600; }
+.cart-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 14px; min-width: 96px; cursor: pointer;
+  border: 1px solid var(--accent, #c2185b); border-radius: 14px;
+  background: transparent; color: var(--text, #1d1b1a);
+  font: 700 16px system-ui;
+}
+.chip span {
+  font-size: 11px; font-weight: 500; color: var(--accent, #c2185b);
+}
+.chip:hover { background: var(--accent, #c2185b); }
+.chip:hover, .chip:hover span { color: var(--accent-t, #fff); }
+
+/* затемнение и боковая панель */
+.cart-overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .45);
+}
+.cart-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 21;
+  width: min(400px, 100%); display: flex; flex-direction: column;
+  background: var(--bg, #fff); color: var(--text, #1d1b1a);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, .25);
+}
+.cart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--line, #e6e0dc);
+}
+.cart-head h3 { margin: 0; font-size: 20px; }
+.cart-close {
+  border: 0; background: none; font-size: 28px; line-height: 1;
+  color: inherit; cursor: pointer;
+}
+.cart-list { flex: 1; overflow-y: auto; padding: 8px 20px; }
+.cart-empty { color: var(--muted, #6b6560); }
+.cart-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line, #e6e0dc);
+}
+.cart-row small { display: block; color: var(--muted, #6b6560); }
+.cart-qty { display: flex; align-items: center; gap: 8px; }
+.cart-qty button {
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line, #e6e0dc); background: var(--surface, #f6f3f1);
+  color: inherit; font-size: 18px;
+}
+.cart-qty .del { border: 0; background: none; color: var(--muted, #6b6560); }
+
+/* нижняя часть: итог и данные для брони */
+.cart-foot {
+  display: grid; gap: 10px; padding: 16px 20px;
+  border-top: 1px solid var(--line, #e6e0dc);
+}
+.cart-total { font-size: 18px; }
+.cart-err { color: var(--error, #b3261e); font-size: 14px; }
+.cart-note { margin: 0; font-size: 13px; color: var(--muted, #6b6560); }
+.cart-done { padding: 20px 20px 0; }
+.cart-done:not([hidden]) + .cart-list .cart-empty { display: none; }
+.cart-lock { overflow: hidden; }   /* страница под панелью не прокручивается */
+</style>
+<!-- ===== Скрипт: обработка непредвиденных ошибок ===== -->
+<script>
+(function () {
+  'use strict';
+  const NOTICE_TIMEOUT_MS = 8000;           // сколько показывать сообщение
+
+  // Показывает посетителю короткое сообщение вместо «молчаливого» сбоя
+  function showNotice(text) {
+    const notice = document.createElement('div');
+    notice.className = 'notice';
+    notice.setAttribute('role', 'alert');
+    notice.textContent = text;
+    document.body.appendChild(notice);
+    setTimeout(function () { notice.remove(); }, NOTICE_TIMEOUT_MS);
+  }
+
+  // Ошибки выполнения скриптов (в том числе в модулях)
+  window.addEventListener('error', function (event) {
+    if (!event.error) return;               // ошибки загрузки файлов не наши
+    console.error('[Sela] Необработанная ошибка:', event.error);
+    showNotice('Произошла ошибка. Обновите страницу или позвоните нам.');
+  });
+  // Ошибки в асинхронном коде (Promise)
+  window.addEventListener('unhandledrejection', function (event) {
+    console.error('[Sela] Необработанная ошибка Promise:', event.reason);
+    showNotice('Произошла ошибка. Обновите страницу или позвоните нам.');
+  });
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== Шапка и главное меню ===== -->
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">SELA
+      <small>г. Кемерово, ТРЦ Лапландия</small></a>
+    <nav id="menu" aria-label="Главное меню">
+      <a href="#about">О магазине</a>
+      <a href="#promo">Акции</a>
+      <a href="#gift">Сертификат</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#contacts">Контакты</a>
+      <a href="#request">Работа у нас</a>
+    </nav>
+    <!-- кнопка корзины: к ней подключается модуль cart.js -->
+    <button class="cart-btn" id="cart-open" type="button"
+            aria-label="Открыть корзину">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+        <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6"/>
+      </svg>
+      <b id="cart-count" hidden>0</b>
+    </button>
+    <!-- кнопка «бургер» для телефонов -->
+    <button class="burger" id="burger" type="button" aria-label="Меню"
+            aria-expanded="false" aria-controls="menu">
+      <i></i><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<!-- ===== Главный экран ===== -->
+<section class="hero" id="top">
+  <div class="img">
+    <div class="wrap">
+      <!-- плашка «Открыто / Закрыто» заполняется скриптом -->
+      <p class="status" id="status">Режим работы: 10:00–21:00</p>
+      <h1>Sela — магазин<br>г. Кемерово, ТРЦ Лапландия</h1>
+      <p>Модная одежда для всей семьи. Приходите примерить новинки
+         или закажите на сайте.</p>
+      <div class="actions">
+        <!-- ссылка на основной сайт сети в новой вкладке -->
+        <a class="btn" href="https://www.sela.ru" target="_blank"
+           rel="noopener">Заказать</a>
+        <a class="btn ghost" href="#gift">Купить сертификат</a>
+      </div>
+      <!-- быстрые сведения -->
+      <ul class="quick">
+        <li><b>Адрес</b>ТРЦ Лапландия, 1 этаж</li>
+        <li><b>Каждый день</b>10:00–21:00</li>
+        <li><b>Телефон</b>+7 (495) 123-45-67</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== О магазине ===== -->
+<section id="about">
+  <div class="wrap">
+    <h2>О магазине</h2>
+    <div class="facts">
+      <div class="fact"><b>Адрес</b>г. Кемерово, ТРЦ Лапландия, 1 этаж</div>
+      <div class="fact"><b>Режим работы</b>ежедневно, 10:00–21:00</div>
+      <div class="fact"><b>В магазине</b>удобные примерочные, детская зона,
+        широкий размерный ряд, отдельные линии, сезонные коллекции</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Акции ===== -->
+<section id="promo" class="alt">
+  <div class="wrap">
+    <h2>Акции</h2>
+    <div class="cards">
+      <div class="card"><div class="big">до 50%</div>
+        <h3>Сезонная распродажа</h3>
+        <p>Скидки на прошлые коллекции.</p></div>
+      <div class="card"><div class="big">2=3</div>
+        <h3>Собери образ</h3>
+        <p>При покупке коллекции третья вещь в подарок.</p></div>
+      <div class="card"><div class="big">30%</div>
+        <h3>Детская одежда</h3>
+        <p>Скидка на вторую вещь в чеке при покупке новой коллекции.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Подарочный сертификат ===== -->
+<section id="gift">
+  <div class="wrap">
+    <h2>Подарочный сертификат</h2>
+    <div class="gift">
+      <div>
+        <p>Не знаете, что выбрать в подарок? Подарите близким возможность
+           выбрать самим: сертификат Sela подойдёт на любой праздник.</p>
+        <ul>
+          <li>Номинал: от 500 ₽ до 10 000 ₽</li>
+          <li>Действует на весь ассортимент магазина</li>
+          <li>Забронируйте в корзине, оплата и получение – на кассе</li>
+        </ul>
+        <!-- сюда модуль корзины выводит кнопки с номиналами -->
+        <div id="cart-products"></div>
+      </div>
+      <!-- если файла с фото нет, скрипт покажет заглушку -->
+      <img id="cert-img" src="Подарочный сертификат.jpg"
+           alt="Подарочный сертификат Sela">
+      <div class="ph" id="cert-fallback" hidden>Фото сертификата</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Фотогалерея ===== -->
+<section id="gallery">
+  <div class="wrap">
+    <h2>Фотогалерея</h2>
+    <div class="gal">
+      <!-- клик по фото открывает его на весь экран (скрипт ниже) -->
+      <figure class="tile"><img src="Вход_1_женский_зал.jpg" alt="Вход 1 женский зал" loading="lazy">
+        <figcaption>Вход 1 женский зал</figcaption></figure>
+      <figure class="tile"><img src="Вход_2_мужской_зал.jpg" alt="Вход 2 мужской зал" loading="lazy">
+        <figcaption>Вход 2 мужской зал</figcaption></figure>
+      <figure class="tile"><img src="Примерочные.jpg" alt="Примерочные" loading="lazy">
+        <figcaption>Примерочные</figcaption></figure>
+      <figure class="tile"><img src="Детская_зона.jpg" alt="Детская зона" loading="lazy">
+        <figcaption>Детская зона</figcaption></figure>
+      <figure class="tile"><img src="Касса.jpg" alt="Касса" loading="lazy">
+        <figcaption>Касса</figcaption></figure>
+      <figure class="tile"><img src="Новая_коллекция.jpg" alt="Новая коллекция" loading="lazy">
+        <figcaption>Новая коллекция</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Контакты ===== -->
+<section id="contacts" class="alt">
+  <div class="wrap">
+    <h2>Контакты</h2>
+    <div class="contacts">
+      <div>
+        <p><b>Адрес:</b><br>г. Кемерово, ТРЦ Лапландия, 1 этаж</p>
+        <p><b>Телефон:</b><br>
+           <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Форма заявки ===== -->
+<section id="request">
+  <div class="wrap">
+    <h2>Хотите работать у нас? Оставьте ваше резюме</h2>
+    <form id="f" novalidate>
+      <div>
+        <input name="name" id="name" placeholder="Ваше имя" required>
+        <div class="err" id="err-name" aria-live="polite"></div>
+      </div>
+      <div>
+        <input name="phone" id="phone" type="tel"
+               placeholder="Телефон" required>
+        <div class="err" id="err-phone" aria-live="polite"></div>
+      </div>
+      <textarea name="q" rows="3" placeholder="О себе"></textarea>
+      <button class="btn" type="submit">Отправить</button>
+      <div id="ok" role="status">
+        Спасибо! Мы перезвоним вам в ближайшее время.</div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Подвал ===== -->
+<footer>
+  <div class="wrap">© 2026 Sela, г. Кемерово, ТРЦ Лапландия ·
+    Учебный проект</div>
+</footer>
+
+<!-- ===== Скрипт: главное меню и главный экран ===== -->
+<script>
+(function () {
+  'use strict';
+  const OPEN_HOUR = 10;                   // магазин открывается в 10:00
+  const CLOSE_HOUR = 21;                  // закрывается в 21:00
+  const STORE_TIME_ZONE = 'Asia/Novokuznetsk';   // часовой пояс Кемерова
+  const ACTIVE_OFFSET_PX = 90;            // отступ под шапкой при подсветке
+  const BOTTOM_GAP_PX = 2;                // допуск: «конец страницы»
+
+  const menu = document.getElementById('menu');
+  const burger = document.getElementById('burger');
+  const links = menu.querySelectorAll('a');
+
+  // Открыть / закрыть меню на телефоне
+  function setMenu(isOpen) {
+    menu.classList.toggle('open', isOpen);
+    burger.setAttribute('aria-expanded', isOpen);
+  }
+  burger.addEventListener('click', function () {
+    setMenu(!menu.classList.contains('open'));
+  });
+  menu.addEventListener('click', function (event) {   // выбрали пункт: закрыть
+    if (event.target.tagName === 'A') setMenu(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') setMenu(false);
+  });
+
+  // Подсветка пункта меню для раздела, который сейчас на экране
+  function highlightCurrentLink() {
+    const scrolledToEnd = window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - BOTTOM_GAP_PX;
+    let current = scrolledToEnd ? links[links.length - 1].hash : '';
+    if (!scrolledToEnd) {
+      links.forEach(function (link) {
+        const section = document.querySelector(link.hash);
+        if (section &&
+            section.getBoundingClientRect().top <= ACTIVE_OFFSET_PX) {
+          current = link.hash;
+        }
+      });
+    }
+    links.forEach(function (link) {
+      link.classList.toggle('active', link.hash === current);
+    });
+  }
+  window.addEventListener('scroll', highlightCurrentLink, { passive: true });
+  highlightCurrentLink();
+
+  // Час по времени Кемерова; если Intl недоступен, берём время устройства
+  function getStoreHour() {
+    try {
+      return Number(new Intl.DateTimeFormat('ru-RU', {
+        hour: 'numeric', hourCycle: 'h23', timeZone: STORE_TIME_ZONE
+      }).format(new Date()));
+    } catch (error) {
+      console.warn('[Sela] Часовой пояс недоступен, время устройства:',
+        error.message);
+      return new Date().getHours();
+    }
+  }
+
+  // Плашка «Открыто / Закрыто»
+  function updateStatus() {
+    const hour = getStoreHour();
+    const isOpen = hour >= OPEN_HOUR && hour < CLOSE_HOUR;
+    const box = document.getElementById('status');
+    if (!box) return;
+    box.textContent = isOpen ? 'Сейчас открыто до ' + CLOSE_HOUR + ':00'
+      : 'Сейчас закрыто, откроемся в ' + OPEN_HOUR + ':00';
+    box.classList.toggle('closed', !isOpen);
+  }
+  updateStatus();
+
+  // Заглушка, если файл с фото сертификата не найден
+  const certImage = document.getElementById('cert-img');
+  const certFallback = document.getElementById('cert-fallback');
+  function showCertFallback() {
+    certImage.hidden = true;
+    certFallback.hidden = false;
+  }
+  if (certImage.complete && certImage.naturalWidth === 0) showCertFallback();
+  certImage.addEventListener('error', showCertFallback);
+})();
+</script>
+
+<!-- ===== Просмотр фото галереи ===== -->
+<div id="lightbox" role="dialog" aria-label="Просмотр фото"><img alt=""></div>
+<script>
+(function () {
+  'use strict';
+  const lightbox = document.getElementById('lightbox');
+  const bigPhoto = lightbox.querySelector('img');
+
+  function closeLightbox() {
+    lightbox.classList.remove('on');
+  }
+  // Клик по маленькому фото: показать его крупно
+  document.querySelectorAll('.tile img').forEach(function (photo) {
+    photo.addEventListener('click', function () {
+      bigPhoto.src = photo.src;
+      bigPhoto.alt = photo.alt;
+      lightbox.classList.add('on');
+    });
+  });
+  lightbox.addEventListener('click', closeLightbox);   // клик закрывает
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeLightbox();
+  });
+})();
+</script>
+
+<!-- ===== Подключение модулей: проверка данных и корзина ===== -->
+<script>
+/* ===================================================================
+   Модуль «Проверка данных» (validators.js)
+   Общие правила проверки имени и телефона для всех форм сайта:
+   заявки соискателя и брони сертификата в корзине.
+   =================================================================== */
+(function () {
+  'use strict';
+
+  const MIN_NAME_LENGTH = 2;             // имя: минимум 2 символа
+  const SHORT_PHONE_DIGITS = 10;         // 9051234567
+  const FULL_PHONE_DIGITS = 11;          // +7 905 123-45-67 или 8 905 ...
+  const NAME_PATTERN = /^[A-Za-zА-Яа-яЁё\s-]+$/;   // буквы, пробел, дефис
+  const COUNTRY_CODE_PATTERN = /^[78]/;  // 11 цифр должны начинаться с 7 или 8
+
+  /**
+   * Проверяет имя.
+   * @param {string} value - строка из поля ввода
+   * @returns {boolean} true, если имя подходит
+   */
+  function isNameValid(value) {
+    const name = String(value).trim();
+    return name.length >= MIN_NAME_LENGTH && NAME_PATTERN.test(name);
+  }
+
+  /**
+   * Проверяет телефон: пробелы, скобки и дефисы игнорируются.
+   * @param {string} value - строка из поля ввода
+   * @returns {boolean} true, если цифр достаточно и код страны верный
+   */
+  function isPhoneValid(value) {
+    const digits = String(value).replace(/\D/g, '');   // только цифры
+    return digits.length === SHORT_PHONE_DIGITS ||
+      (digits.length === FULL_PHONE_DIGITS &&
+       COUNTRY_CODE_PATTERN.test(digits));
+  }
+
+  window.SelaValidators = Object.freeze({ isNameValid, isPhoneValid });
+})();
+</script>
+<script>
+/* ===================================================================
+   Модуль «Корзина сертификатов» (cart.js)
+   Подключается к любой странице одной строкой и запускается вызовом
+   SelaCart.init({...}). Сам строит панель корзины и кнопки покупки.
+   Требует validators.js (проверка имени и телефона).
+   =================================================================== */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'sela_cart_v1';   // ключ в localStorage
+  const MAX_QTY = 10;                   // не больше 10 штук одного номинала
+  const ORDER_DIGITS = 6;               // длина числа в номере брони
+  const LOG_PREFIX = '[SelaCart]';      // метка сообщений в консоли
+
+  let items = load();                   // состав корзины: [{nominal, qty}]
+  let view = {};                          // ссылки на элементы панели
+
+  /* ---------- данные ---------- */
+
+  /**
+   * Форматирует сумму: 7000 -> «7 000 ₽».
+   * @param {number} amount - сумма в рублях
+   * @returns {string}
+   */
+  const formatMoney = amount => amount.toLocaleString('ru-RU') + ' ₽';
+  const getTotal = () =>
+    items.reduce((sum, item) => sum + item.nominal * item.qty, 0);
+  const getCount = () => items.reduce((sum, item) => sum + item.qty, 0);
+
+  /**
+   * Проверяет позицию корзины: нужны целые числа в допустимых границах.
+   * Строки и дробные значения (например, из испорченного хранилища)
+   * отбрасываются, иначе сумма и счётчик посчитаются неверно.
+   * @param {*} item - значение из хранилища
+   * @returns {boolean}
+   */
+  function isValidItem(item) {
+    return Boolean(item) &&
+      Number.isInteger(item.nominal) && item.nominal > 0 &&
+      Number.isInteger(item.qty) && item.qty > 0 && item.qty <= MAX_QTY;
+  }
+
+  /**
+   * Читает корзину из localStorage. При любой проблеме (хранилище
+   * закрыто, данные повреждены) возвращает пустую корзину и пишет
+   * предупреждение в консоль, а не прерывает работу сайта.
+   * @returns {Array<{nominal: number, qty: number}>}
+   */
+  function load() {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (error) {
+      console.warn(LOG_PREFIX, 'Корзина не прочитана:', error.message);
+      return [];
+    }
+    if (saved === null) return [];           // ничего ещё не сохраняли
+    if (!Array.isArray(saved)) {
+      console.warn(LOG_PREFIX, 'Данные корзины повреждены, сброшены.');
+      return [];
+    }
+    const valid = saved.filter(isValidItem);
+    if (valid.length !== saved.length) {
+      console.warn(LOG_PREFIX, 'Повреждённые позиции отброшены:',
+        saved.length - valid.length);
+    }
+    return valid;
+  }
+
+  /** Сохраняет корзину. Сбой хранилища не должен ломать покупку. */
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+      console.warn(LOG_PREFIX, 'Корзина не сохранена:', error.message);
+    }
+  }
+
+  /* ---------- действия с корзиной ---------- */
+
+  /**
+   * Меняет количество сертификатов одного номинала.
+   * @param {number} nominal - номинал в рублях
+   * @param {number} delta - на сколько изменить (+1, -1)
+   */
+  function changeQty(nominal, delta) {
+    let item = items.find(entry => entry.nominal === nominal);
+    if (!item && delta > 0) {
+      item = { nominal: nominal, qty: 0 };
+      items.push(item);
+    }
+    if (!item) return;
+    item.qty = Math.min(MAX_QTY, item.qty + delta);
+    if (item.qty <= 0) items = items.filter(entry => entry !== item);
+    save();
+    render();
+  }
+
+  function clearCart() {
+    items = [];
+    save();
+    render();
+  }
+
+  /* ---------- построение интерфейса ---------- */
+
+  /**
+   * Создаёт HTML-элемент с классом и содержимым.
+   * @param {string} tag - имя тега
+   * @param {string} [className] - класс CSS
+   * @param {string} [html] - содержимое
+   * @returns {HTMLElement}
+   */
+  function makeElement(tag, className, html) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (html !== undefined) element.innerHTML = html;
+    return element;
+  }
+
+  /**
+   * Ищет элемент страницы. Если его нет, пишет в консоль, чего именно
+   * не хватает, и возвращает null (модуль продолжает работу).
+   * @param {string} selector - CSS-селектор
+   * @param {string} title - название элемента для сообщения
+   * @returns {?Element}
+   */
+  function findElement(selector, title) {
+    const element = document.querySelector(selector);
+    if (!element) {
+      console.warn(LOG_PREFIX, 'Не найден элемент «' + title + '»:', selector);
+    }
+    return element;
+  }
+
+  /** Строит боковую панель корзины и подписывает кнопки на действия. */
+  function buildPanel() {
+    const wrap = makeElement('div', 'cart-wrap');
+    wrap.innerHTML =
+      '<div class="cart-overlay" hidden></div>' +
+      '<aside class="cart-panel" role="dialog" aria-modal="true" ' +
+      'aria-label="Корзина" hidden>' +
+      '<div class="cart-head"><h3>Корзина</h3>' +
+      '<button type="button" class="cart-close" ' +
+      'aria-label="Закрыть">×</button></div>' +
+      '<div class="cart-done" hidden></div>' +
+      '<div class="cart-list"></div>' +
+      '<div class="cart-foot">' +
+      '<div class="cart-total">Итого: <b></b></div>' +
+      '<input class="cart-name" placeholder="Ваше имя" autocomplete="name">' +
+      '<input class="cart-phone" type="tel" placeholder="Телефон" ' +
+      'autocomplete="tel">' +
+      '<div class="cart-err" aria-live="polite"></div>' +
+      '<button type="button" class="btn cart-send">Забронировать</button>' +
+      '<p class="cart-note">Оплата и получение сертификата – ' +
+      'на кассе магазина.</p>' +
+      '</div></aside>';
+    document.body.appendChild(wrap);
+    view = {
+      overlay: wrap.querySelector('.cart-overlay'),
+      panel: wrap.querySelector('.cart-panel'),
+      list: wrap.querySelector('.cart-list'),
+      foot: wrap.querySelector('.cart-foot'),
+      total: wrap.querySelector('.cart-total b'),
+      name: wrap.querySelector('.cart-name'),
+      phone: wrap.querySelector('.cart-phone'),
+      err: wrap.querySelector('.cart-err'),
+      done: wrap.querySelector('.cart-done'),
+      closeButton: wrap.querySelector('.cart-close')
+    };
+    view.closeButton.onclick = closePanel;
+    view.overlay.onclick = closePanel;
+    wrap.querySelector('.cart-send').onclick = sendOrder;
+    view.list.addEventListener('click', function (event) {   // кнопки + − ×
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const nominal = Number(button.dataset.nominal);
+      if (button.dataset.action === 'inc') changeQty(nominal, 1);
+      if (button.dataset.action === 'dec') changeQty(nominal, -1);
+      if (button.dataset.action === 'del') changeQty(nominal, -MAX_QTY);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closePanel();
+    });
+  }
+
+  /**
+   * Выводит кнопки выбора номинала.
+   * @param {Element} box - блок, куда добавить кнопки
+   * @param {number[]} nominals - список номиналов
+   */
+  function buildProducts(box, nominals) {
+    box.appendChild(makeElement('p', 'cart-title', 'Выберите номинал:'));
+    const row = makeElement('div', 'cart-chips');
+    nominals.forEach(function (nominal) {
+      const chip = makeElement('button', 'chip',
+        formatMoney(nominal) + '<span>в корзину</span>');
+      chip.type = 'button';
+      chip.onclick = function () {
+        changeQty(nominal, 1);
+        openPanel();
+      };
+      row.appendChild(chip);
+    });
+    box.appendChild(row);
+  }
+
+  /* ---------- отображение ---------- */
+
+  /** Перерисовывает счётчик на кнопке меню, список позиций и итог. */
+  function render() {
+    if (view.badge) {                  // счётчик на кнопке в меню
+      view.badge.textContent = getCount();
+      view.badge.hidden = getCount() === 0;
+    }
+    if (!view.list) return;
+    view.list.innerHTML = items.length ? items.map(function (item) {
+      return '<div class="cart-row"><div><b>' + formatMoney(item.nominal) +
+        '</b><small>' + formatMoney(item.nominal * item.qty) +
+        '</small></div><div class="cart-qty">' +
+        '<button type="button" data-action="dec" data-nominal="' +
+        item.nominal + '" aria-label="Меньше">−</button>' +
+        '<span>' + item.qty + '</span>' +
+        '<button type="button" data-action="inc" data-nominal="' +
+        item.nominal + '" aria-label="Больше">+</button>' +
+        '<button type="button" class="del" data-action="del" ' +
+        'data-nominal="' + item.nominal + '" aria-label="Удалить">×</button>' +
+        '</div></div>';
+    }).join('') : '<p class="cart-empty">Корзина пуста. Выберите номинал ' +
+      'сертификата в разделе «Подарочный сертификат».</p>';
+    view.total.textContent = formatMoney(getTotal());
+    view.foot.hidden = items.length === 0;
+  }
+
+  function openPanel() {
+    view.done.hidden = true;
+    view.panel.hidden = false;
+    view.overlay.hidden = false;
+    document.body.classList.add('cart-lock');
+    render();
+    view.closeButton.focus();          // фокус внутрь панели (для клавиатуры)
+  }
+
+  function closePanel() {
+    if (!view.panel) return;
+    view.panel.hidden = true;
+    view.overlay.hidden = true;
+    document.body.classList.remove('cart-lock');
+  }
+
+  /* ---------- оформление брони ---------- */
+
+  /** Проверяет данные покупателя и «оформляет» бронь (без сервера). */
+  function sendOrder() {
+    try {
+      const nameOk = SelaValidators.isNameValid(view.name.value);
+      const phoneOk = SelaValidators.isPhoneValid(view.phone.value);
+      view.err.textContent = nameOk && phoneOk ? '' :
+        'Укажите имя и телефон, например +7 905 123-45-67';
+      if (!nameOk || !phoneOk) return;
+      // Учебная версия: заказ не уходит на сервер, только создаётся номер.
+      const number = 'SC-' + String(Date.now()).slice(-ORDER_DIGITS);
+      view.done.innerHTML = '<h3>Спасибо!</h3><p>Бронь <b>№ ' + number +
+        '</b> на сумму <b>' + formatMoney(getTotal()) + '</b> принята.</p>' +
+        '<p>Назовите номер на кассе, оплатите и получите сертификат.</p>';
+      view.done.hidden = false;
+      view.name.value = '';
+      view.phone.value = '';
+      clearCart();
+    } catch (error) {
+      console.error(LOG_PREFIX, 'Бронь не оформлена:', error);
+      view.err.textContent = 'Не удалось оформить бронь, попробуйте ещё раз.';
+    }
+  }
+
+  /* ---------- точка входа модуля ---------- */
+  window.SelaCart = {
+    /**
+     * Запускает модуль.
+     * @param {Object} options
+     * @param {number[]} options.nominals - номиналы сертификатов
+     * @param {string} options.products - селектор блока для кнопок
+     * @param {string} options.openButton - селектор кнопки корзины
+     * @param {string} options.badge - селектор счётчика
+     * @throws {Error} если не подключён validators.js или нет nominals
+     */
+    init: function (options) {
+      if (!window.SelaValidators) {
+        throw new Error('cart.js требует подключённый validators.js');
+      }
+      if (!options || !Array.isArray(options.nominals) ||
+          options.nominals.length === 0) {
+        throw new Error('SelaCart.init: не задан список nominals');
+      }
+      buildPanel();
+      view.badge = findElement(options.badge, 'счётчик корзины');
+      const box = findElement(options.products, 'блок номиналов');
+      if (box) buildProducts(box, options.nominals);
+      const button = findElement(options.openButton, 'кнопка корзины');
+      if (button) button.addEventListener('click', openPanel);
+      render();
+    },
+    open: openPanel,
+    close: closePanel,
+    count: getCount,
+    total: getTotal
+  };
+})();
+</script>
+
+<!-- ===== Скрипт: проверка формы и сообщение «Спасибо» ===== -->
+<script>
+(function () {
+  'use strict';
+  const form = document.getElementById('f');
+  const okMessage = document.getElementById('ok');
+  const nameInput = document.getElementById('name');
+  const phoneInput = document.getElementById('phone');
+
+  // Показывает (или убирает, если text пустой) ошибку под полем
+  function setError(field, text) {
+    document.getElementById('err-' + field.id).textContent = text;
+    field.setAttribute('aria-invalid', text ? 'true' : 'false');
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();                      // без перезагрузки страницы
+    okMessage.style.display = 'none';
+
+    const nameOk = SelaValidators.isNameValid(nameInput.value);
+    const phoneOk = SelaValidators.isPhoneValid(phoneInput.value);
+    setError(nameInput, nameOk ? '' : 'Введите имя (минимум 2 буквы)');
+    setError(phoneInput, phoneOk ? '' :
+      'Введите телефон, например +7 905 123-45-67');
+    if (!nameOk || !phoneOk) return;             // есть ошибки: не отправляем
+
+    // Учебная версия: заявка никуда не отправляется.
+    // При внедрении здесь будет fetch() на сервер или отправка на почту.
+    okMessage.style.display = 'block';
+    form.reset();
+  });
+
+  // Ошибка исчезает, как только пользователь начал исправлять поле
+  form.addEventListener('input', function (event) {
+    if (event.target === nameInput || event.target === phoneInput) {
+      setError(event.target, '');
+    }
+  });
+})();
+</script>
+
+<!-- ===== Запуск модуля корзины ===== -->
+<script>
+(function () {
+  'use strict';
+  const cartButton = document.getElementById('cart-open');
+
+  // Без модуля корзины сайт остаётся рабочим: кнопка корзины скрывается
+  function disableCart(reason) {
+    console.warn('[Sela] Корзина отключена:', reason);
+    cartButton.hidden = true;
+  }
+
+  if (!window.SelaCart) {
+    disableCart('файл cart.js не загружен');
+    return;
+  }
+  try {
+    SelaCart.init({
+      // eslint-disable-next-line no-magic-numbers -- настройка сайта
+      nominals:   [500, 1000, 3000, 5000, 10000],  // номиналы сертификатов
+      products:   '#cart-products',   // куда вывести кнопки с номиналами
+      openButton: '#cart-open',       // кнопка корзины в меню
+      badge:      '#cart-count'       // счётчик на этой кнопке
+    });
+  } catch (error) {
+    disableCart(error.message);
+  }
+})();
+</script>
+</body>
+</html>

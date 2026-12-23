@@ -1,0 +1,68 @@
+/* ===================================================================
+   Стили модуля «Корзина сертификатов» (cart.css)
+   Используют цвета сайта (--accent, --bg ...), а если их нет – свои.
+   =================================================================== */
+/* скрытые элементы модуля (display у них задан в стилях ниже) */
+.cart-wrap [hidden] { display: none !important; }
+
+/* кнопки выбора номинала в разделе «Подарочный сертификат» */
+.cart-title { margin: 0 0 8px; font-weight: 600; }
+.cart-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 14px; min-width: 96px; cursor: pointer;
+  border: 1px solid var(--accent, #c2185b); border-radius: 14px;
+  background: transparent; color: var(--text, #1d1b1a);
+  font: 700 16px system-ui;
+}
+.chip span {
+  font-size: 11px; font-weight: 500; color: var(--accent, #c2185b);
+}
+.chip:hover { background: var(--accent, #c2185b); }
+.chip:hover, .chip:hover span { color: var(--accent-t, #fff); }
+
+/* затемнение и боковая панель */
+.cart-overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .45);
+}
+.cart-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 21;
+  width: min(400px, 100%); display: flex; flex-direction: column;
+  background: var(--bg, #fff); color: var(--text, #1d1b1a);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, .25);
+}
+.cart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--line, #e6e0dc);
+}
+.cart-head h3 { margin: 0; font-size: 20px; }
+.cart-close {
+  border: 0; background: none; font-size: 28px; line-height: 1;
+  color: inherit; cursor: pointer;
+}
+.cart-list { flex: 1; overflow-y: auto; padding: 8px 20px; }
+.cart-empty { color: var(--muted, #6b6560); }
+.cart-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line, #e6e0dc);
+}
+.cart-row small { display: block; color: var(--muted, #6b6560); }
+.cart-qty { display: flex; align-items: center; gap: 8px; }
+.cart-qty button {
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line, #e6e0dc); background: var(--surface, #f6f3f1);
+  color: inherit; font-size: 18px;
+}
+.cart-qty .del { border: 0; background: none; color: var(--muted, #6b6560); }
+
+/* нижняя часть: итог и данные для брони */
+.cart-foot {
+  display: grid; gap: 10px; padding: 16px 20px;
+  border-top: 1px solid var(--line, #e6e0dc);
+}
+.cart-total { font-size: 18px; }
+.cart-err { color: var(--error, #b3261e); font-size: 14px; }
+.cart-note { margin: 0; font-size: 13px; color: var(--muted, #6b6560); }
+.cart-done { padding: 20px 20px 0; }
+.cart-done:not([hidden]) + .cart-list .cart-empty { display: none; }
+.cart-lock { overflow: hidden; }   /* страница под панелью не прокручивается */
